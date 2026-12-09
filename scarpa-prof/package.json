@@ -82,6 +82,16 @@
         "command": "scarpa.nuovoPackage",
         "title": "Package Java…",
         "category": "Java"
+      },
+      {
+        "command": "scarpa.socketAvvia",
+        "title": "Socket: avvia server e client (F5)",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.socketFerma",
+        "title": "Socket: ferma server e client (Shift+F5)",
+        "category": "Java"
       }
     ],
     "submenus": [
@@ -180,6 +190,16 @@
       {
         "command": "scarpa.nuovoProgetto",
         "key": "ctrl+alt+shift+n"
+      },
+      {
+        "command": "scarpa.socketAvvia",
+        "key": "f5",
+        "when": "resourceExtname == .java && !inDebugMode"
+      },
+      {
+        "command": "scarpa.socketFerma",
+        "key": "shift+f5",
+        "when": "resourceExtname == .java && !inDebugMode"
       }
     ],
     "viewsWelcome": [

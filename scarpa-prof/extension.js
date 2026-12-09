@@ -60,5 +60,6 @@ exports.activate = ctx => {
   require("./live-php").attiva(vscode, ctx, log);     // Live PHP: pagine dal server vero con aggiornamento automatico
   require("./java-wizard").attiva(vscode, ctx);   // Nuovo progetto / classe / package come in Eclipse
   require("./rientro-php").attiva(vscode, ctx);   // rientro giusto in PHP con Alt+frecce e incolla
+  require("./socket").attiva(vscode, ctx);        // F5: server e client affiancati negli esercizi coi socket
 };
 exports.deactivate = () => {};
