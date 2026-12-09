@@ -140,6 +140,7 @@ Scrivi (Join-Path $utente "settings.json") @'
   "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "security.workspace.trust.enabled": false,
   "terminal.integrated.enablePersistentSessions": false,
+  "terminal.integrated.commandsToSkipShell": ["scarpa.socketAvvia", "scarpa.socketFerma"],
 
   "code-runner.showRunIconInEditorTitleMenu": true,
   "code-runner.runInTerminal": true,

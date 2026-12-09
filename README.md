@@ -40,7 +40,7 @@ Funziona da solo col pulsante ▶ e con F5; non serve fare niente.
 
 ### Esercizi con i socket: F5
 
-Con un file Java del progetto aperto, **F5**:
+Con un file Java del progetto aperto nell'editor, **F5** (il cursore può stare ovunque: codice, terminale, Explorer):
 
 1. ferma il server e il client avviati prima e chiude i terminali vecchi;
 2. chiude la barra laterale;
@@ -49,7 +49,7 @@ Con un file Java del progetto aperto, **F5**:
 
 Server e client si riconoscono dal codice, non dal nome del file: il server è la classe con `main` che usa
 `new ServerSocket(`, il client quella che usa `new Socket(`. Dopo una modifica basta ripremere **F5**.
-**Shift+F5** li ferma tutti e due. In una cartella senza server, F5 avvia il file aperto.
+**Shift+F5** (anche lui da qualsiasi punto, al primo colpo) li ferma tutti e due, chiude i loro terminali e riapre la barra laterale. In una cartella senza server, F5 avvia il file aperto.
 
 ### Live PHP
 

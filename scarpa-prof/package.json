@@ -194,12 +194,34 @@
       {
         "command": "scarpa.socketAvvia",
         "key": "f5",
-        "when": "resourceExtname == .java && !inDebugMode"
+        "when": "scarpa.javaAperto && !inDebugMode && sideBarVisible",
+        "args": {
+          "barraAperta": true
+        }
+      },
+      {
+        "command": "scarpa.socketAvvia",
+        "key": "f5",
+        "when": "scarpa.javaAperto && !inDebugMode && !sideBarVisible",
+        "args": {
+          "barraAperta": false
+        }
       },
       {
         "command": "scarpa.socketFerma",
         "key": "shift+f5",
-        "when": "resourceExtname == .java && !inDebugMode"
+        "when": "scarpa.javaAperto && !inDebugMode && sideBarVisible",
+        "args": {
+          "barraAperta": true
+        }
+      },
+      {
+        "command": "scarpa.socketFerma",
+        "key": "shift+f5",
+        "when": "scarpa.javaAperto && !inDebugMode && !sideBarVisible",
+        "args": {
+          "barraAperta": false
+        }
       }
     ],
     "viewsWelcome": [
