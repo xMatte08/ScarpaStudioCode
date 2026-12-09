@@ -1,0 +1,7 @@
+build/
+build-prova/
+chiavetta/
+
+test-app/*.log
+test-app/risultati*.txt
+test-app/pagine/

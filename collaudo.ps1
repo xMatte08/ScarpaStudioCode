@@ -1,0 +1,25 @@
+﻿# Collaudo automatico di ScarpaStudioCode (25 prove dentro l'app vera: menu, comandi, procedure guidate,
+# package, classi generate che compilano, Run di Java, importazione, gcc nel PATH, impostazioni senza IA).
+# L'app accetta i test solo se non e' gia' aperta: per non doverla chiudere si prova su una copia temporanea.
+# Uso: powershell -ExecutionPolicy Bypass -File collaudo.ps1
+param([string]$App = (Join-Path $PSScriptRoot "build\ScarpaStudioCode"))
+$ErrorActionPreference = "Stop"
+$test = Join-Path $PSScriptRoot "test-app"
+$copia = Join-Path $env:TEMP "ssc-collaudo-app"
+Write-Host "Copio l'app in $copia ..."
+robocopy $App $copia /MIR /XD (Join-Path $App "data\user-data") /NFL /NDL /NJH /NJS /NP | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $copia "data\user-data\User") | Out-Null
+Copy-Item (Join-Path $App "data\user-data\User\settings.json"), (Join-Path $App "data\user-data\User\keybindings.json") (Join-Path $copia "data\user-data\User") -Force
+# profilo pulito a ogni collaudo (cache delle estensioni, cartelle aperte l'ultima volta...): restano solo le impostazioni
+Get-ChildItem (Join-Path $copia "data\user-data") -Force | Where-Object Name -ne "User" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $copia "data\user-data\User") -Force | Where-Object Name -notin "settings.json", "keybindings.json" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+$cartella = Join-Path $env:TEMP "collaudo-ssc-cartella"; New-Item -ItemType Directory -Force $cartella | Out-Null
+$r = Join-Path $test "risultati.txt"; Remove-Item $r -ErrorAction SilentlyContinue
+$p = Start-Process (Join-Path $copia "ScarpaStudioCode.exe") -PassThru -ArgumentList @(
+    "--extensionDevelopmentPath=`"$test`"", "--extensionTestsPath=`"$(Join-Path $test 'index.js')`"", "`"$cartella`"")
+if (-not $p.WaitForExit(300000)) { $p.Kill(); Write-Host "TIMEOUT" }
+if (Test-Path $r) {
+    $righe = Get-Content $r -Encoding UTF8; $righe
+    Write-Host ("`nOK: {0} su {1}" -f ($righe | Where-Object { $_ -like "OK*" }).Count, $righe.Count)
+} else { Write-Host "nessun risultato: l'app non ha eseguito i test" }
+

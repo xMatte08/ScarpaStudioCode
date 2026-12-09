@@ -1,0 +1,192 @@
+{
+  "name": "scarpa-prof",
+  "displayName": "ScarpaStudioCode",
+  "description": "Comandi di ScarpaStudioCode: progetti e classi Java come in Eclipse, Live PHP, gcc e clangd portatili",
+  "publisher": "scarpastudio",
+  "version": "1.2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "*"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "scarpa.livePhp",
+        "title": "Live PHP: apri la pagina dal server con aggiornamento automatico",
+        "category": "ScarpaStudioCode",
+        "icon": "$(broadcast)"
+      },
+      {
+        "command": "scarpa.livePhpIndirizzo",
+        "title": "Live PHP: cambia l'indirizzo del server per questa cartella",
+        "category": "ScarpaStudioCode"
+      },
+      {
+        "command": "scarpa.nuovoProgetto",
+        "title": "Nuovo progetto Java…",
+        "category": "Java",
+        "icon": {
+          "light": "icone/progetto.svg",
+          "dark": "icone/progetto.svg"
+        }
+      },
+      {
+        "command": "scarpa.apriProgetto",
+        "title": "Apri progetto Java…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.importaProgetto",
+        "title": "Importa progetto (Eclipse, cartella o .zip)…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.nuovaClasse",
+        "title": "Classe Java…",
+        "category": "Java",
+        "icon": {
+          "light": "icone/classe.svg",
+          "dark": "icone/classe.svg"
+        }
+      },
+      {
+        "command": "scarpa.nuovaClasseAstratta",
+        "title": "Classe astratta Java…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.nuovaInterfaccia",
+        "title": "Interfaccia Java…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.nuovoEnum",
+        "title": "Enum Java…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.nuovoRecord",
+        "title": "Record Java…",
+        "category": "Java"
+      },
+      {
+        "command": "scarpa.nuovoPackage",
+        "title": "Package Java…",
+        "category": "Java"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "scarpa.nuovo",
+        "label": "Nuovo (Java)"
+      }
+    ],
+    "menus": {
+      "scarpa.nuovo": [
+        {
+          "command": "scarpa.nuovoProgetto",
+          "group": "1_progetto@1"
+        },
+        {
+          "command": "scarpa.importaProgetto",
+          "group": "1_progetto@2"
+        },
+        {
+          "command": "scarpa.nuovoPackage",
+          "group": "2_tipi@1",
+          "when": "scarpa.progettoJava"
+        },
+        {
+          "command": "scarpa.nuovaClasse",
+          "group": "2_tipi@2",
+          "when": "scarpa.progettoJava"
+        },
+        {
+          "command": "scarpa.nuovaClasseAstratta",
+          "group": "2_tipi@3",
+          "when": "scarpa.progettoJava"
+        },
+        {
+          "command": "scarpa.nuovaInterfaccia",
+          "group": "2_tipi@4",
+          "when": "scarpa.progettoJava"
+        },
+        {
+          "command": "scarpa.nuovoEnum",
+          "group": "2_tipi@5",
+          "when": "scarpa.progettoJava"
+        },
+        {
+          "command": "scarpa.nuovoRecord",
+          "group": "2_tipi@6",
+          "when": "scarpa.progettoJava"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "scarpa.livePhp",
+          "when": "resourceExtname == .php",
+          "group": "navigation@-1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "scarpa.nuovo",
+          "group": "navigation@-100"
+        },
+        {
+          "command": "scarpa.livePhp",
+          "when": "resourceExtname == .php || resourceExtname == .html",
+          "group": "navigation@-99"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "scarpa.nuovoProgetto",
+          "group": "java@1"
+        },
+        {
+          "command": "scarpa.nuovaClasse",
+          "group": "java@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "scarpa.nuovoProgetto",
+          "when": "view == workbench.explorer.fileView",
+          "group": "navigation@-3"
+        },
+        {
+          "command": "scarpa.nuovaClasse",
+          "when": "view == workbench.explorer.fileView && scarpa.progettoJava",
+          "group": "navigation@-2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "scarpa.nuovaClasse",
+        "key": "ctrl+alt+shift+j"
+      },
+      {
+        "command": "scarpa.nuovoProgetto",
+        "key": "ctrl+alt+shift+n"
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "workbench.explorer.emptyView",
+        "contents": "Java come in Eclipse:\n[Nuovo progetto Java](command:scarpa.nuovoProgetto)\n[Apri progetto Java](command:scarpa.apriProgetto)\n[Importa progetto](command:scarpa.importaProgetto)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+
+/* ScarpaStudioCode: nella pagina Welcome il logo al posto del nome scritto e di "Editing evolved" */
+.gettingStartedContainer .gettingStartedSlideCategories>.gettingStartedCategoriesContainer>.header>*{display:none!important}
+.gettingStartedContainer .gettingStartedSlideCategories>.gettingStartedCategoriesContainer>.header{min-height:130px;max-width:460px;background:url("../../media/letterpress-light.svg") no-repeat left bottom/contain}
+.monaco-workbench.vs-dark .gettingStartedContainer .gettingStartedSlideCategories>.gettingStartedCategoriesContainer>.header,.monaco-workbench.hc-black .gettingStartedContainer .gettingStartedSlideCategories>.gettingStartedCategoriesContainer>.header{background-image:url("../../media/letterpress-dark.svg")}
+/* ScarpaStudioCode: via la colonna destra della pagina Welcome (Walkthroughs e Announcements) */
+.gettingStartedContainer .gettingStartedSlideCategories .categories-column-right{display:none!important}
+.gettingStartedContainer .gettingStartedSlideCategories .see-all-walkthroughs{display:none!important}
