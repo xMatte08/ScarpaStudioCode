@@ -59,5 +59,6 @@ exports.activate = ctx => {
   gccPortatile(ctx, log);
   require("./live-php").attiva(vscode, ctx, log);     // Live PHP: pagine dal server vero con aggiornamento automatico
   require("./java-wizard").attiva(vscode, ctx);   // Nuovo progetto / classe / package come in Eclipse
+  require("./rientro-php").attiva(vscode, ctx);   // rientro giusto in PHP con Alt+frecce e incolla
 };
 exports.deactivate = () => {};

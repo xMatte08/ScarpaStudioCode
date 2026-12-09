@@ -102,6 +102,7 @@ Scrivi (Join-Path $utente "settings.json") @'
   "editor.inlineSuggest.enabled": false,
   "editor.snippetSuggestions": "inline",
   "editor.tabCompletion": "off",
+  "editor.autoIndentOnPaste": true,
   "html.autoClosingTags": true,
   "auto-close-tag.activationOnLanguage": ["php", "xml"],
   "editor.autoClosingBrackets": "always",
