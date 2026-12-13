@@ -141,6 +141,24 @@ exports.run = async function () {
       assert(out.trim().length > 0, exe + " non risponde");
     }
   });
+  await prova("PHP incluso: estensioni per i database e mbstring, anche lanciato da un'altra cartella", async () => {
+    const tools = path.join(vscode.env.appRoot, "..", "..", "tools");
+    const dir = process.env.PATH.split(path.delimiter).find(x => x.startsWith(path.join(tools, "php")) && fs.existsSync(path.join(x, "php.exe")));
+    assert(dir, "php.exe del programma non è nel PATH");
+    const cartella = fs.mkdtempSync(path.join(os.tmpdir(), "php-est-"));   // come il Run: si parte dalla cartella dell'esercizio
+    fs.writeFileSync(path.join(cartella, "prova.php"), [
+      "<?php",
+      "foreach (['mbstring', 'mysqli', 'pdo_mysql', 'pdo_sqlite', 'sqlite3'] as $e) if (!extension_loaded($e)) { echo \"manca $e\"; exit(1); }",
+      "$db = new PDO('sqlite:' . __DIR__ . '/database.db');",
+      "$db->exec('CREATE TABLE t (nome TEXT)'); $db->exec(\"INSERT INTO t VALUES ('perché')\");",
+      "echo $db->query('SELECT nome FROM t')->fetchColumn(), ' ', mb_strlen('perché');"
+    ].join("\n"));
+    const r = cp.spawnSync(path.join(dir, "php.exe"), ["prova.php"], { cwd: cartella, encoding: "utf8", timeout: 15000 });
+    fs.rmSync(cartella, { recursive: true, force: true });
+    assert.strictEqual(r.status, 0, (r.stdout || "") + (r.stderr || ""));
+    assert(!/Unable to load/i.test(r.stdout + r.stderr), r.stdout + r.stderr);
+    assert.strictEqual(r.stdout.trim(), "perché 6");
+  });
   await prova("le scorciatoie nostre non coincidono con quelle delle altre estensioni", async () => {
     const nostre = (est.packageJSON.contributes.keybindings || []).map(k => k.key.toLowerCase());
     const uguali = [];
