@@ -248,7 +248,23 @@ foreach ($n in 150, 70) {
 # ---------- 8. pacchetto ----------
 $finale = Join-Path $Uscita "$NOME-win32-x64.zip"
 if (Test-Path $finale) { Remove-Item $finale }
-Compress-Archive (Join-Path $dest "*") $finale
+# Compress-Archive di PowerShell 5.1 con ~2 GB e 25.000 file fallisce a caso (OutOfMemory) e lascia uno zip troncato:
+# ZipFile scrive un file alla volta e, se si ferma, lancia un'eccezione che ferma la build.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($dest, $finale, [IO.Compression.CompressionLevel]::Optimal, $false)
+# Lo zip deve contenere tutti i file della cartella, con le stesse dimensioni: uno zip a metà non deve sembrare finito.
+$fileCartella = @(Get-ChildItem $dest -Recurse -File -Force)
+$zip = [IO.Compression.ZipFile]::OpenRead($finale)
+try {
+    $voci = @($zip.Entries | Where-Object { -not ($_.FullName.EndsWith("/") -or $_.FullName.EndsWith("\")) })   # le cartelle vuote non contano
+    $byteZip = ($voci | Measure-Object Length -Sum).Sum
+} finally { $zip.Dispose() }
+$byteCartella = ($fileCartella | Measure-Object Length -Sum).Sum
+if ($voci.Count -ne $fileCartella.Count -or $byteZip -ne $byteCartella) {
+    Remove-Item $finale -ErrorAction SilentlyContinue
+    throw "Zip incompleto: $($voci.Count) file su $($fileCartella.Count), $byteZip byte su $byteCartella"
+}
+Write-Host "Zip controllato: $($voci.Count) file, $([math]::Round($byteCartella / 1MB)) MB" -ForegroundColor Green
 
 Write-Host "`nFatto: $finale" -ForegroundColor Green
 if ($mancate) { throw "Estensioni non installate: $($mancate -join ', ')" }
