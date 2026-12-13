@@ -13,82 +13,68 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 function Scrivi($file, $testo) { [IO.File]::WriteAllText($file, $testo, $utf8) }
 
 $NOME = "ScarpaStudioCode"
-$ESTENSIONI = @(
-    "formulahendry.code-runner",          # Run in alto a destra: C, Java, JS, PHP, SQL
-    "ritwickdey.LiveServer",              # anteprima pagine web
-    "typefox.open-collaboration-tools",   # più persone sullo stesso progetto
-    "tomoki1207.pdf",                     # dispense PDF nell'editor
-    "cweijan.vscode-office",               # leggere Word, Excel, PowerPoint, immagini, zip
-    "GrapeCity.gc-excelviewer",            # modificare i fogli Excel (.xlsx)
-    "alexcvzz.vscode-sqlite",             # database SQLite
-    "mechatroner.rainbow-csv",
-    "usernamehw.errorlens",
-    "aaron-bond.better-comments",
-    "formulahendry.auto-rename-tag",
-    "formulahendry.auto-close-tag",       # chiude i tag anche in PHP e XML
-    "naumovs.color-highlight",
-    "esbenp.prettier-vscode",
-    "xaver.clang-format",
-    "redhat.java",                        # suggerimenti ed errori Java (come Eclipse)
-    "vscjava.vscode-java-dependency",     # progetti Java come in Eclipse: crea progetto, vista Java Projects
-    "vscjava.vscode-java-debug",          # debug Java con i punti di interruzione
-    "llvm-vs-code-extensions.vscode-clangd", # suggerimenti ed errori C
-    "PKief.material-icon-theme"
-)
+# Versioni fisse con checksum: due build fatte in giorni diversi sono uguali (vedi versioni.json)
+$V = Get-Content (Join-Path $PSScriptRoot "versioni.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$cache = Join-Path $Uscita "download"
+New-Item -ItemType Directory -Force $cache | Out-Null
+# scarica una volta sola e controlla lo SHA-256: se non coincide la build si ferma
+function Scarica($voce) {
+    $f = Join-Path $cache ([IO.Path]::GetFileName(([uri]$voce.url).AbsolutePath))
+    if (-not (Test-Path $f)) { Write-Host "Scarico $([IO.Path]::GetFileName($f))..."; Invoke-WebRequest $voce.url -OutFile $f -Headers @{ "User-Agent" = "scarpastudiocode-build" } }
+    $hash = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+    if ($hash -ne $voce.sha256.ToLower()) { Remove-Item $f; throw "Checksum sbagliato per $($voce.url): $hash" }
+    return $f
+}
 
-# ---------- 2. scarica VSCodium e rcedit ----------
+# ---------- 2. scarica VSCodium e gli strumenti ----------
+$S = $V.strumenti
 New-Item -ItemType Directory -Force $Uscita | Out-Null
 $dest = Join-Path $Uscita $NOME
 if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
-$h = @{ "User-Agent" = "scarpastudiocode-build" }
-$rel = Invoke-RestMethod "https://api.github.com/repos/VSCodium/vscodium/releases/latest" -Headers $h
-$asset = $rel.assets | Where-Object { $_.name -match '^VSCodium-win32-x64-[\d.]+\.zip$' } | Select-Object -First 1
-Write-Host "Scarico $($asset.name)..."
-$zip = Join-Path $Uscita $asset.name
-if (-not (Test-Path $zip)) { Invoke-WebRequest $asset.browser_download_url -OutFile $zip -Headers $h }
-Expand-Archive $zip $dest
-$rcedit = Join-Path $Uscita "rcedit-x64.exe"
-if (-not (Test-Path $rcedit)) {
-    Invoke-WebRequest "https://github.com/electron/rcedit/releases/latest/download/rcedit-x64.exe" -OutFile $rcedit -Headers $h
-}
+Expand-Archive (Scarica $S.vscodium) $dest
+$rcedit = Scarica $S.rcedit
 
 # gcc portatile per il Run del C e per clangd (w64devkit, dominio pubblico)
-$wr = Invoke-RestMethod "https://api.github.com/repos/skeeto/w64devkit/releases/latest" -Headers $h
-$wa = $wr.assets | Where-Object { $_.name -match '^w64devkit-x64-[\d.]+\.7z\.exe$' } | Select-Object -First 1
-$sfx = Join-Path $Uscita $wa.name
-if (-not (Test-Path $sfx)) { Invoke-WebRequest $wa.browser_download_url -OutFile $sfx -Headers $h }
 $tools = Join-Path $dest "tools"
 New-Item -ItemType Directory -Force $tools | Out-Null
-Start-Process $sfx -ArgumentList "-o`"$tools`"", "-y" -Wait -NoNewWindow
+Start-Process (Scarica $S.w64devkit) -ArgumentList "-o`"$tools`"", "-y" -Wait -NoNewWindow
 Copy-Item -Recurse (Join-Path $PSScriptRoot "tools-scarpa") (Join-Path $tools "scarpa")   # javac con i colori
 # clangd (suggerimenti ed errori del C) e clang-format (formattazione del C), versioni ufficiali LLVM:
 # così il C funziona anche senza internet, senza che l'estensione chieda di scaricarli.
-$cr = Invoke-RestMethod "https://api.github.com/repos/clangd/clangd/releases/latest" -Headers $h
-$ca = $cr.assets | Where-Object { $_.name -match '^clangd-windows-[\d.]+\.zip$' } | Select-Object -First 1
-$cz = Join-Path $Uscita $ca.name
-if (-not (Test-Path $cz)) { Invoke-WebRequest $ca.browser_download_url -OutFile $cz -Headers $h }
 $ct = Join-Path $Uscita "clangd-estratto"; Remove-Item -Recurse -Force $ct -ErrorAction SilentlyContinue
-Expand-Archive $cz $ct
+Expand-Archive (Scarica $S.clangd) $ct
 $llvm = Join-Path $tools "llvm"
 Copy-Item (Get-ChildItem $ct -Directory | Select-Object -First 1).FullName $llvm -Recurse
 Remove-Item -Recurse -Force $ct
 $fw = Join-Path $Uscita "clang-format-wheel"; Remove-Item -Recurse -Force $fw -ErrorAction SilentlyContinue
-python -m pip download clang-format --no-deps --only-binary=:all: --platform win_amd64 -d $fw | Out-Null
-$whl = Get-ChildItem $fw -Filter *.whl | Select-Object -First 1
-Copy-Item $whl.FullName (Join-Path $fw "w.zip"); Expand-Archive (Join-Path $fw "w.zip") (Join-Path $fw "x")
+New-Item -ItemType Directory -Force $fw | Out-Null
+Copy-Item (Scarica $S."clang-format") (Join-Path $fw "w.zip"); Expand-Archive (Join-Path $fw "w.zip") (Join-Path $fw "x")
 Copy-Item (Get-ChildItem (Join-Path $fw "x") -Recurse -Filter clang-format.exe | Select-Object -First 1).FullName (Join-Path $llvm "bin")
 Remove-Item -Recurse -Force $fw
+# sqlite3 (Run dei file .sql), PHP (Run dei file .php) e Node (Run dei file .js): inclusi, un PC pulito non li ha
+$sq = Join-Path $tools "sqlite"; Expand-Archive (Scarica $S.sqlite) $sq
+$php = Join-Path $tools "php"; Expand-Archive (Scarica $S.php) $php
+Copy-Item (Join-Path $php "php.ini-development") (Join-Path $php "php.ini")
+# PHP è compilato con Visual C++ 2022: le sue due librerie accanto a php.exe (ridistribuibili), per i PC senza il pacchetto VC++
+foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll") {
+    if (-not (Test-Path (Join-Path $php $dll))) { Copy-Item (Join-Path $env:WINDIR "System32\$dll") $php }
+}
+$nz = Join-Path $Uscita "node-estratto"; Remove-Item -Recurse -Force $nz -ErrorAction SilentlyContinue
+Expand-Archive (Scarica $S.node) $nz
+Move-Item (Get-ChildItem $nz -Directory | Select-Object -First 1).FullName (Join-Path $tools "node")
+Remove-Item -Recurse -Force $nz
 # ---------- 3. modalità portatile ed estensioni (prima di togliere il Marketplace) ----------
 $utente = Join-Path $dest "data\user-data\User"
 New-Item -ItemType Directory -Force $utente | Out-Null
 $cli = Join-Path $dest "bin\codium.cmd"
 $mancate = @()
-foreach ($e in $ESTENSIONI) {
-    Write-Host "Installo $e..."
+foreach ($e in $V.estensioni) {
+    Write-Host "Installo $($e.id) $($e.versione)..."
+    $vsix = Scarica $e
     $ErrorActionPreference = "Continue"     # gli avvisi di Node su stderr non devono fermare tutto
-    & $cli --install-extension $e --force 2>$null | Out-Host
+    & $cli --install-extension $vsix --force 2>$null | Out-Host
     $ErrorActionPreference = "Stop"
-    if ($LASTEXITCODE -ne 0) { $mancate += $e }
+    if ($LASTEXITCODE -ne 0) { $mancate += $e.id }
 }
 
 # ---------- 4. impostazioni didattiche ----------
@@ -119,6 +105,8 @@ Scrivi (Join-Path $utente "settings.json") @'
   "clangd.detectExtensionConflicts": false,
   "php.validate.enable": false,
   "redhat.telemetry.enabled": false,
+  "code-runner.enableAppInsights": false,
+  "vscode-office.enableTelemetry": false,
 
   "extensions.ignoreRecommendations": true,
   "extensions.autoUpdate": false,
@@ -235,7 +223,8 @@ foreach ($n in 150, 70) {
 }
 & $rcedit (Join-Path $dest "$NOME.exe") --set-icon $Icona `
     --set-version-string ProductName $NOME --set-version-string FileDescription $NOME `
-    --set-version-string CompanyName "ScarpaStudio" --set-version-string OriginalFilename "$NOME.exe"
+    --set-version-string CompanyName "ScarpaStudio" --set-version-string OriginalFilename "$NOME.exe" `
+    --set-file-version $V.versione --set-product-version $V.versione   # la versione di ScarpaStudioCode (anche dell'installer)
 
 # ---------- 8. pacchetto ----------
 $finale = Join-Path $Uscita "$NOME-win32-x64.zip"
@@ -243,4 +232,4 @@ if (Test-Path $finale) { Remove-Item $finale }
 Compress-Archive (Join-Path $dest "*") $finale
 
 Write-Host "`nFatto: $finale" -ForegroundColor Green
-if ($mancate) { Write-Host "Estensioni non installate (non trovate su Open VSX): $($mancate -join ', ')" -ForegroundColor Yellow }
+if ($mancate) { throw "Estensioni non installate: $($mancate -join ', ')" }

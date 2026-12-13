@@ -11,6 +11,7 @@ const esiti = [];
 async function prova(nome, f) {
   try { await f(); esiti.push("OK   " + nome); }
   catch (e) { esiti.push("ERR  " + nome + " -> " + (e && (e.stack || e.message) || e).toString().split("\n").slice(0, 3).join(" | ")); }
+  fs.writeFileSync(path.join(__dirname, "risultati.txt"), esiti.join("\n") + "\n");   // man mano: se qualcosa si blocca si vede dove
 }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 function schede() { return vscode.window.tabGroups.all.flatMap(g => g.tabs); }
@@ -100,15 +101,45 @@ exports.run = async function () {
     const tutti = await vscode.commands.getCommands(true);
     assert(!tutti.includes("scarpa.installa") && !tutti.includes("scarpa.rimuovi"));
   });  await prova("tutte le estensioni previste sono installate", async () => {
-    const attese = ["formulahendry.code-runner", "ritwickdey.liveserver", "typefox.open-collaboration-tools", "tomoki1207.pdf", "cweijan.vscode-office",
+    const attese = ["formulahendry.code-runner", "ritwickdey.liveserver", "tomoki1207.pdf", "cweijan.vscode-office",
       "grapecity.gc-excelviewer", "mechatroner.rainbow-csv", "usernamehw.errorlens", "aaron-bond.better-comments", "formulahendry.auto-rename-tag",
       "formulahendry.auto-close-tag", "naumovs.color-highlight", "esbenp.prettier-vscode", "xaver.clang-format", "redhat.java", "vscjava.vscode-java-dependency",
       "vscjava.vscode-java-debug", "llvm-vs-code-extensions.vscode-clangd", "pkief.material-icon-theme"];
     const ci = vscode.extensions.all.map(e => e.id.toLowerCase());
     const mancano = attese.filter(a => !ci.includes(a));
-    assert.deepStrictEqual(mancano, []);
+    assert(!mancano.length, "mancano: " + mancano.join(", ") + " | caricate: " + ci.filter(x => !x.startsWith("vscode.")).join(", "));
     const vietate = vscode.extensions.all.filter(e => /intelephense|database-client|dbclient/i.test(e.id)).map(e => e.id);
     assert.deepStrictEqual(vietate, [], "estensioni con licenza che vieta la distribuzione");
+    const fuori = vscode.extensions.all.filter(e => /open-collaboration/i.test(e.id)).map(e => e.id);
+    assert.deepStrictEqual(fuori, [], "Open Collaboration Tools manda il codice a un server pubblico");
+  });
+  await prova("le estensioni hanno le versioni fissate in versioni.json", async () => {
+    const V = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "versioni.json"), "utf8"));
+    const diverse = V.estensioni.map(x => [x.id, x.versione, vscode.extensions.getExtension(x.id)])
+      .filter(([, v, e]) => !e || e.packageJSON.version !== v).map(([id, v, e]) => `${id}: ${e ? e.packageJSON.version : "manca"} invece di ${v}`);
+    assert(!diverse.length, diverse.join("; "));
+  });
+  await prova("niente telemetria: Code Runner, Office Viewer, Red Hat e VS Code spenti", async () => {
+    const c = vscode.workspace.getConfiguration();
+    assert.strictEqual(c.get("code-runner.enableAppInsights"), false, "Code Runner");
+    assert.strictEqual(c.get("vscode-office.enableTelemetry"), false, "Office Viewer");
+    assert.strictEqual(c.get("redhat.telemetry.enabled"), false, "Red Hat");
+    assert.strictEqual(c.get("telemetry.telemetryLevel"), "off", "VS Code");
+    // ogni impostazione di telemetria dichiarata dalle estensioni installate è spenta
+    const accese = [];
+    for (const e of vscode.extensions.all) for (const conf of [].concat((e.packageJSON.contributes || {}).configuration || []))
+      for (const k of Object.keys(conf.properties || {}))
+        if (/telemetry|appinsights/i.test(k) && c.get(k) === true) accese.push(e.id + ": " + k);
+    assert.deepStrictEqual(accese, []);
+  });
+  await prova("sqlite3, php e node inclusi e funzionanti (Run di .sql, .php, .js su un PC pulito)", async () => {
+    const tools = path.join(vscode.env.appRoot, "..", "..", "tools");
+    for (const [d, exe, arg] of [["sqlite", "sqlite3.exe", "-version"], ["php", "php.exe", "-v"], ["node", "node.exe", "-v"]]) {
+      const dir = process.env.PATH.split(path.delimiter).find(x => x.startsWith(path.join(tools, d)) && fs.existsSync(path.join(x, exe)));
+      assert(dir, exe + " del programma non è nel PATH");
+      const out = cp.execFileSync(path.join(dir, exe), [arg], { encoding: "utf8", timeout: 15000 });
+      assert(out.trim().length > 0, exe + " non risponde");
+    }
   });
   await prova("le scorciatoie nostre non coincidono con quelle delle altre estensioni", async () => {
     const nostre = (est.packageJSON.contributes.keybindings || []).map(k => k.key.toLowerCase());
@@ -180,6 +211,44 @@ exports.run = async function () {
   await prova("Live PHP: comando e pulsante registrati", async () => {
     const tutti = await vscode.commands.getCommands(true);
     assert(tutti.includes("scarpa.livePhp") && tutti.includes("scarpa.livePhpIndirizzo"));
+  });
+  await prova("Live PHP: il pulsante in basso compare solo nelle cartelle con file .php", async () => {
+    const LP = L._prova, wf = vscode.workspace.workspaceFolders[0].uri.fsPath;
+    for (const f of fs.readdirSync(wf).filter(f => f.endsWith(".php"))) fs.unlinkSync(path.join(wf, f));
+    let visibile = null;
+    const orig = { show: LP.barra.show.bind(LP.barra), hide: LP.barra.hide.bind(LP.barra) };
+    LP.barra.show = () => { visibile = true; orig.show(); }; LP.barra.hide = () => { visibile = false; orig.hide(); };
+    LP.mostra(); await pausa(1500);
+    assert.strictEqual(visibile, false, "visibile in una cartella senza PHP");
+    fs.writeFileSync(path.join(wf, "pagina.php"), "<?php echo 1; ?>");
+    LP.mostra(); await pausa(1500);
+    assert.strictEqual(visibile, true, "nascosto con un file .php");
+    fs.unlinkSync(path.join(wf, "pagina.php"));
+    LP.barra.show = orig.show; LP.barra.hide = orig.hide; LP.mostra();
+  });
+  // ---------- F5 e Shift+F5 coi socket ----------
+  const SK = require(path.join(est.extensionPath, "socket.js"));
+  await prova("F5 dei socket solo dove c'è un server: altrove resta al debugger", async () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "f5-"));
+    fs.writeFileSync(path.join(d, "Ciao.java"), "public class Ciao { public static void main(String[] a) { System.out.println(1); } }");
+    assert.deepStrictEqual(SK._trova(d), { server: undefined, client: undefined });
+    fs.writeFileSync(path.join(d, "Server.java"), "import java.net.*; public class Server { public static void main(String[] a) throws Exception { new ServerSocket(5000); } }");
+    fs.writeFileSync(path.join(d, "Client.java"), "import java.net.*; public class Client { public static void main(String[] a) throws Exception { new Socket(\"localhost\", 5000); } }");
+    const t = SK._trova(d);
+    assert(t.server.endsWith("Server.java") && t.client.endsWith("Client.java"));
+    for (const k of est.packageJSON.contributes.keybindings.filter(k => k.key === "f5"))
+      assert(/scarpa\.javaAperto/.test(k.when) && /!inDebugMode/.test(k.when), "F5 senza condizione: " + k.when);
+  });
+  await prova("Shift+F5 chiude solo i terminali Server e Client, non quelli dello studente", async () => {
+    const studente = vscode.window.createTerminal({ name: "Studente" });
+    const finti = ["Server", "Client"].map(n => vscode.window.createTerminal({ name: n }));
+    await pausa(1500);
+    await vscode.commands.executeCommand("scarpa.socketFerma", {});
+    await pausa(2500);
+    const nomi = vscode.window.terminals.map(t => t.name);
+    assert(nomi.includes("Studente"), "chiuso anche il terminale dello studente: " + JSON.stringify(nomi));
+    assert(!nomi.includes("Server") && !nomi.includes("Client"), "Server/Client ancora aperti: " + JSON.stringify(nomi));
+    studente.dispose(); finti.forEach(t => t.dispose());
   });
   // ---------- nuovo progetto ----------
   let radice;
@@ -277,7 +346,7 @@ exports.run = async function () {
   });
 
   // ---------- file di Office ----------
-  const campioni = path.join(os.tmpdir(), "campioni-office");
+  const campioni = path.join(__dirname, "campioni");   // file di esempio nel repository
   for (const [file, atteso] of [["dispensa.docx", "cweijan.officeViewer"], ["slide.pptx", "cweijan.officeViewer"], ["voti.xlsx", "gc-excelviewer-excel-editor"]]) {
     await prova(`${file} si apre con ${atteso}`, async () => {
       const f = path.join(campioni, file);

@@ -11,9 +11,11 @@ Sviluppato da **Matteo** ([xMatte08](https://github.com/xMatte08)).
 - **Java come in Eclipse:** procedure guidate per nuovo progetto, package, classe, interfaccia, enum e record.
 - **Run in alto a destra** per C, Java, JavaScript, PHP e SQL.
 - **C senza internet:** gcc portatile ([w64devkit](https://github.com/skeeto/w64devkit)), clangd e clang-format di LLVM.
+- **SQLite, PHP e Node inclusi:** il pulsante ▶ funziona su `.sql`, `.php` e `.js` anche su un PC dove non sono installati.
 - **Live PHP:** apre la pagina PHP sul server della scuola e la ricarica a ogni salvataggio.
 - **Niente Marketplace per gli studenti:** le estensioni sono integrate e una regola di sistema impedisce di installarne altre.
-- **Impostazioni didattiche** già pronte: niente suggerimenti di intelligenza artificiale, niente telemetria.
+- **Impostazioni didattiche** già pronte: niente suggerimenti di intelligenza artificiale, niente telemetria
+  (spenta anche in Code Runner, Office Viewer e nel supporto Java di Red Hat; il collaudo lo controlla).
 
 ## Come si usa
 
@@ -40,20 +42,21 @@ Funziona da solo col pulsante ▶ e con F5; non serve fare niente.
 
 ### Esercizi con i socket: F5
 
-Con un file Java del progetto aperto nell'editor, **F5** (il cursore può stare ovunque: codice, terminale, Explorer):
+Con aperto un file Java di una cartella che contiene un server e un client, **F5** (il cursore può stare ovunque: codice, terminale, Explorer):
 
-1. ferma il server e il client avviati prima e chiude i terminali vecchi;
+1. ferma il server e il client avviati prima e chiude i loro terminali (gli altri terminali restano);
 2. chiude la barra laterale;
 3. apre **due terminali affiancati e puliti**: a sinistra il server, a destra il client;
 4. il client parte solo quando il server è in ascolto.
 
 Server e client si riconoscono dal codice, non dal nome del file: il server è la classe con `main` che usa
 `new ServerSocket(`, il client quella che usa `new Socket(`. Dopo una modifica basta ripremere **F5**.
-**Shift+F5** (anche lui da qualsiasi punto, al primo colpo) li ferma tutti e due, chiude i loro terminali e riapre la barra laterale. In una cartella senza server, F5 avvia il file aperto.
+**Shift+F5** (anche lui da qualsiasi punto, al primo colpo) li ferma tutti e due, chiude solo i terminali «Server» e «Client» e riapre la barra laterale.
+Nelle altre cartelle **F5 è del debugger**, con i punti di interruzione, come in un VS Code normale.
 
 ### Live PHP
 
-Pulsante **Live PHP** in alto a destra su un file `.php` (o tasto destro sul file → **Live PHP**).
+Pulsante **Live PHP** in alto a destra su un file `.php` (o tasto destro sul file → **Live PHP**). In basso a destra compare solo nelle cartelle con file `.php`.
 Apre la pagina **eseguita dal server vero** (Apache della scuola) e:
 
 - quando salvi un CSS cambia lo stile al volo, senza ricaricare (i campi dei form restano);
@@ -98,6 +101,7 @@ Si aprono direttamente nell'editor: **PDF**, **Word**, **PowerPoint**, **Excel**
 | Percorso | Cosa fa |
 |---|---|
 | `build.ps1` | Scarica VSCodium, gli strumenti e le estensioni da Open VSX e crea la versione portatile in `build\` |
+| `versioni.json` | Versione di ScarpaStudioCode e versioni fisse, con checksum SHA-256, di tutto quello che la build scarica |
 | `prepara-installer.ps1` | Prepara la versione da installare in Programmi |
 | `installer\ScarpaStudioCode.iss` | Installer per [Inno Setup 6](https://jrsoftware.org/isinfo.php) |
 | `scarpa-prof\` | Estensione integrata con i comandi di ScarpaStudioCode |
@@ -116,7 +120,8 @@ powershell -ExecutionPolicy Bypass -File prepara-installer.ps1
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\ScarpaStudioCode.iss
 ```
 
-L'installer finito è in `build\`. Per installarlo su molti PC senza domande:
+Ogni download viene controllato col checksum di `versioni.json`: se non coincide la build si ferma.
+L'installer finito è in `build\`; ogni versione è pubblicata anche nelle [release](https://github.com/xMatte08/ScarpaStudioCode/releases). Per installarlo su molti PC senza domande:
 `ScarpaStudioCode-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
 
 ## Licenze

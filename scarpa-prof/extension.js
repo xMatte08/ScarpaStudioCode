@@ -11,7 +11,16 @@ function gccPortatile(ctx, log) {
   if (!fs.existsSync(path.join(bin, "gcc.exe"))) { log.warn(`gcc non trovato in ${bin}`); return; }
   const colori = path.join(vscode.env.appRoot, "..", "..", "tools", "scarpa"); // javac-colori.cmd, java-esegui.cmd
   const llvm = path.join(vscode.env.appRoot, "..", "..", "tools", "llvm", "bin"); // clangd e clang-format (C senza internet)
-  const aggiunta = colori + path.delimiter + bin + path.delimiter + (fs.existsSync(llvm) ? llvm + path.delimiter : "");
+  // sqlite3, PHP e Node inclusi nel programma: il Run di .sql, .php e .js funziona anche su un PC pulito
+  const inclusi = [["sqlite", "sqlite3.exe"], ["php", "php.exe"], ["node", "node.exe"]].map(([d, exe]) => {
+    const base = path.join(vscode.env.appRoot, "..", "..", "tools", d);
+    if (fs.existsSync(path.join(base, exe))) return base;
+    const sotto = fs.existsSync(base) && fs.readdirSync(base).map(x => path.join(base, x)).find(x => fs.existsSync(path.join(x, exe)));
+    if (!sotto) log.warn(`${exe} non trovato in ${base}`);
+    return sotto || null;
+  }).filter(Boolean);
+  const aggiunta = colori + path.delimiter + bin + path.delimiter + (fs.existsSync(llvm) ? llvm + path.delimiter : "") +
+    inclusi.map(d => d + path.delimiter).join("");
   // JDK di riserva: quello dentro l'estensione Java di Red Hat (ha anche javac). Va IN FONDO al PATH,
   // così se il PC ha già un Java installato si usa quello; se non c'è, il Run funziona lo stesso.
   let jdk = "";

@@ -1,0 +1,162 @@
+{
+  "_nota": "Versioni fisse di tutto quello che build.ps1 scarica, con il checksum SHA-256. Per aggiornare: cambiare versione, url e sha256 insieme, rifare la build e il collaudo.",
+  "versione": "1.1.0",
+  "strumenti": {
+    "vscodium": {
+      "versione": "1.143.17232",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-win32-x64-1.143.17232.zip",
+      "sha256": "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d"
+    },
+    "rcedit": {
+      "versione": "2.0.0",
+      "url": "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe",
+      "sha256": "3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a"
+    },
+    "w64devkit": {
+      "versione": "2.12.0",
+      "url": "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/w64devkit-x64-2.12.0.7z.exe",
+      "sha256": "1d4842404cc394b15e49978707e8995c8ba29da366bcd2c34561381ddd556d5e"
+    },
+    "clangd": {
+      "versione": "23.1.0",
+      "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-windows-23.1.0.zip",
+      "sha256": "23412a240756a162e7b98a282f36aa2a23a88db5ce16a0cbc4fef7253768c810"
+    },
+    "clang-format": {
+      "versione": "23.1.5",
+      "url": "https://files.pythonhosted.org/packages/py2.py3/c/clang-format/clang_format-23.1.5-py2.py3-none-win_amd64.whl",
+      "sha256": "18a4a1a698dd52ed4e288c97d99e93910f8f9d0128b266f65021ecf39c85d034"
+    },
+    "sqlite": {
+      "versione": "3.55.0",
+      "url": "https://www.sqlite.org/2026/sqlite-tools-win-x64-3550000.zip",
+      "sha256": "dc37d68b0009281e489531dbd76b078161e5d002a08056ec4f79e6e31542ebfe"
+    },
+    "php": {
+      "versione": "8.4.28",
+      "url": "https://windows.php.net/downloads/releases/php-8.4.28-nts-Win32-vs17-x64.zip",
+      "sha256": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed"
+    },
+    "node": {
+      "versione": "26.15.0",
+      "url": "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
+      "sha256": "879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53"
+    }
+  },
+  "estensioni": [
+    {
+      "id": "formulahendry.code-runner",
+      "versione": "0.12.2",
+      "url": "https://open-vsx.org/api/formulahendry/code-runner/0.12.2/file/formulahendry.code-runner-0.12.2.vsix",
+      "sha256": "99246afaaff6bedec962976ea2cdd07e70ddd58b840666fdcf67fe21e3513dbe"
+    },
+    {
+      "id": "ritwickdey.LiveServer",
+      "versione": "5.7.10",
+      "url": "https://open-vsx.org/api/ritwickdey/LiveServer/5.7.10/file/ritwickdey.LiveServer-5.7.10.vsix",
+      "sha256": "0f8ef819d4c2007f1bfb3b8efb533e72796e29f06fee600c76d1fb17befb5b95"
+    },
+    {
+      "id": "tomoki1207.pdf",
+      "versione": "1.2.2",
+      "url": "https://open-vsx.org/api/tomoki1207/pdf/1.2.2/file/tomoki1207.pdf-1.2.2.vsix",
+      "sha256": "5697cd022caf93fa0fdb8c5b9c3624951394d8126ed09184ad4fdbcad62dadce"
+    },
+    {
+      "id": "cweijan.vscode-office",
+      "versione": "4.2.3",
+      "url": "https://open-vsx.org/api/cweijan/vscode-office/4.2.3/file/cweijan.vscode-office-4.2.3.vsix",
+      "sha256": "154133ad9adae65a049f5b45456e0645abd6830ddb2d95c3167d94f0fecc4b08"
+    },
+    {
+      "id": "GrapeCity.gc-excelviewer",
+      "versione": "4.2.58",
+      "url": "https://open-vsx.org/api/GrapeCity/gc-excelviewer/4.2.58/file/GrapeCity.gc-excelviewer-4.2.58.vsix",
+      "sha256": "c5dd520f68f60d2ccafdf1239ff8391b8b15bfb34ad054694b94e4d375abc862"
+    },
+    {
+      "id": "alexcvzz.vscode-sqlite",
+      "versione": "0.14.1",
+      "url": "https://open-vsx.org/api/alexcvzz/vscode-sqlite/0.14.1/file/alexcvzz.vscode-sqlite-0.14.1.vsix",
+      "sha256": "4d6371a4701fbb34e4001f9a6262361e4f13998b2ea1460ef99a3148f59ddcd5"
+    },
+    {
+      "id": "mechatroner.rainbow-csv",
+      "versione": "3.24.1",
+      "url": "https://open-vsx.org/api/mechatroner/rainbow-csv/3.24.1/file/mechatroner.rainbow-csv-3.24.1.vsix",
+      "sha256": "0ecb7da3fb2a54517cd41fce8e858d6276ea8523bed6fbfd64d5ed281bd7514a"
+    },
+    {
+      "id": "usernamehw.errorlens",
+      "versione": "3.30.0",
+      "url": "https://open-vsx.org/api/usernamehw/errorlens/3.30.0/file/usernamehw.errorlens-3.30.0.vsix",
+      "sha256": "b236000f50998b992289b2d354dcbd4fc99b64c75850eebcbb986f7a210c34f4"
+    },
+    {
+      "id": "aaron-bond.better-comments",
+      "versione": "3.2.0",
+      "url": "https://open-vsx.org/api/aaron-bond/better-comments/3.2.0/file/aaron-bond.better-comments-3.2.0.vsix",
+      "sha256": "261cf381f833b13cf921e86de28cb712ccf394be9e5f15d8bf1b451d3d677d40"
+    },
+    {
+      "id": "formulahendry.auto-rename-tag",
+      "versione": "0.1.10",
+      "url": "https://open-vsx.org/api/formulahendry/auto-rename-tag/0.1.10/file/formulahendry.auto-rename-tag-0.1.10.vsix",
+      "sha256": "7c94f9a7971a1fbb4f74969597612e8a20e871283c930bfa54f333386c86d4d3"
+    },
+    {
+      "id": "formulahendry.auto-close-tag",
+      "versione": "0.5.15",
+      "url": "https://open-vsx.org/api/formulahendry/auto-close-tag/0.5.15/file/formulahendry.auto-close-tag-0.5.15.vsix",
+      "sha256": "eee18c2bc3512e4755f596f98d104fcc5003f1d46e4c3cd3c70cbe7583e6bc2f"
+    },
+    {
+      "id": "naumovs.color-highlight",
+      "versione": "2.8.0",
+      "url": "https://open-vsx.org/api/naumovs/color-highlight/2.8.0/file/naumovs.color-highlight-2.8.0.vsix",
+      "sha256": "f826e88a6a288db08820fd90bde1d962b3cec04fe96ebd126a459dcd5d6f92ea"
+    },
+    {
+      "id": "esbenp.prettier-vscode",
+      "versione": "12.4.0",
+      "url": "https://open-vsx.org/api/esbenp/prettier-vscode/12.4.0/file/esbenp.prettier-vscode-12.4.0.vsix",
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "id": "xaver.clang-format",
+      "versione": "1.9.0",
+      "url": "https://open-vsx.org/api/xaver/clang-format/1.9.0/file/xaver.clang-format-1.9.0.vsix",
+      "sha256": "68b9c80f454ef42da2285286e2c742c0268cdc4fb3b02ff4678a84e550ce9d25"
+    },
+    {
+      "id": "redhat.java",
+      "versione": "1.60.2026121108",
+      "url": "https://open-vsx.org/api/redhat/java/win32-x64/1.60.2026121108/file/redhat.java-1.60.2026121108@win32-x64.vsix",
+      "sha256": "596dfdfe80c0977e0e96821f5f47911434357b63742fbe0092de15ccfe917578"
+    },
+    {
+      "id": "vscjava.vscode-java-dependency",
+      "versione": "0.27.7",
+      "url": "https://open-vsx.org/api/vscjava/vscode-java-dependency/0.27.7/file/vscjava.vscode-java-dependency-0.27.7.vsix",
+      "sha256": "da7c82e61e69f66dfe0ad66a3bb517772944ee065122b672ccf7de40dd3bb469"
+    },
+    {
+      "id": "vscjava.vscode-java-debug",
+      "versione": "0.60.0",
+      "url": "https://open-vsx.org/api/vscjava/vscode-java-debug/0.60.0/file/vscjava.vscode-java-debug-0.60.0.vsix",
+      "sha256": "f09ebe358a7b08b3c17b21b8d8207b0649acad120eb6f1604dc4f15379f59d66"
+    },
+    {
+      "id": "llvm-vs-code-extensions.vscode-clangd",
+      "versione": "0.6.0",
+      "url": "https://open-vsx.org/api/llvm-vs-code-extensions/vscode-clangd/0.6.0/file/llvm-vs-code-extensions.vscode-clangd-0.6.0.vsix",
+      "sha256": "32030694fa6c0ef438f4e4219f84677cd32f603c7faa4c71a283efc1f5b51751"
+    },
+    {
+      "id": "PKief.material-icon-theme",
+      "versione": "5.41.0",
+      "url": "https://open-vsx.org/api/PKief/material-icon-theme/5.41.0/file/PKief.material-icon-theme-5.41.0.vsix",
+      "sha256": "80dde1f393b9be78f372eab9056ade2333c675dee3f48d43d1dbd081236a97d2"
+    }
+  ]
+}

@@ -199,11 +199,15 @@ function attiva(vscode, ctx, log) {
   barra.command = "scarpa.livePhp";
   function mostra() {
     if (attivo) { barra.text = `$(circle-filled) Live PHP :${attivo.porta}`; barra.tooltip = `Live PHP attivo su ${attivo.base.href}\nClic per fermarlo`; barra.show(); return; }
-    const c = (vscode.workspace.workspaceFolders || [])[0];
     barra.text = "$(broadcast) Live PHP"; barra.tooltip = "Apri la pagina dal server vero (Apache) con aggiornamento automatico";
-    if (c) barra.show(); else barra.hide();
+    // solo dove ci sono file .php (non nei progetti Java o C)
+    if (!(vscode.workspace.workspaceFolders || []).length) { barra.hide(); return; }
+    vscode.workspace.findFiles("**/*.php", "**/{node_modules,vendor,.git}/**", 1)
+      .then(f => { if (attivo) return; if (f.length) barra.show(); else barra.hide(); }, () => barra.hide());
   }
   mostra();
+  const php = vscode.workspace.createFileSystemWatcher("**/*.php", false, true, false);
+  ctx.subscriptions.push(php, php.onDidCreate(mostra), php.onDidDelete(mostra));
   ctx.subscriptions.push(barra, vscode.workspace.onDidChangeWorkspaceFolders(mostra), { dispose: () => attivo && attivo.ferma() },
     vscode.workspace.onDidSaveTextDocument(d => { if (attivo && d.uri.scheme === "file") attivo.notifica(d.uri.fsPath); }));
 
@@ -254,7 +258,7 @@ function attiva(vscode, ctx, log) {
       await ferma(); avvia();
     })
   );
-  module.exports._prova = { avvia, ferma, stato: () => attivo };
+  module.exports._prova = { avvia, ferma, stato: () => attivo, barra, mostra };
 }
 
 module.exports = { attiva, indirizzoDa, LivePhp, scriptCliente };

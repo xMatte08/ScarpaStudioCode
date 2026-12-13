@@ -1,8 +1,9 @@
 // F5 sui file Java: esercizi coi socket. Server e client si riconoscono dal codice, non dal nome:
 //   server = classe con main che usa "new ServerSocket(", client = classe con main che usa "new Socket(".
-// F5 ferma quelli vecchi, chiude i terminali e la barra laterale (Shift+F5 la riapre), poi apre due terminali affiancati e puliti:
-// a sinistra il server, a destra il client (che parte quando il server è in ascolto). Shift+F5 ferma tutto.
-// In una cartella senza server, F5 avvia il file aperto come il pulsante Run.
+// F5 vale SOLO se nella cartella del file aperto c'è un server (e un client): negli altri casi F5 resta al debugger,
+// con i punti di interruzione. F5 ferma server e client vecchi, chiude i loro terminali (non quelli dello studente) e la
+// barra laterale (Shift+F5 la riapre), poi apre due terminali affiancati e puliti: a sinistra il server, a destra il
+// client (che parte quando il server è in ascolto). Shift+F5 ferma tutto.
 const fs = require("fs");
 const path = require("path");
 
@@ -15,7 +16,19 @@ function trova(dir) {
   return { server: server && server.file, client: client && client.file };
 }
 
+exports._trova = trova;
 exports.attiva = (vscode, ctx) => {
+  // solo i terminali aperti da noi: «Server», «Client», «Programma»; quelli dello studente restano
+  const nostri = () => vscode.window.terminals.filter(t => /^(Task - )?(Server|Client|Programma)$/.test(t.name));
+  const chiudiNostri = async () => {
+    const tutti = nostri();
+    const chiusi = tutti.map(t => new Promise(ok => {
+      const d = vscode.window.onDidCloseTerminal(c => { if (c === t) { d.dispose(); ok(); } });
+      setTimeout(ok, 2000);
+    }));
+    tutti.forEach(t => t.dispose());
+    await Promise.all(chiusi);
+  };
   const ferma = async () => {
     const vecchie = vscode.tasks.taskExecutions.filter(e => e.task.source === "ScarpaStudioCode");
     const finite = vecchie.map(e => new Promise(ok => {
@@ -39,12 +52,21 @@ exports.attiva = (vscode, ctx) => {
   };
 
   // contesti per le scorciatoie, validi ovunque sia il cursore (codice, terminale, Explorer):
-  //   scarpa.javaAperto  = l'ultimo file aperto nell'editor è Java  -> F5
-  // Shift+F5 vale ovunque nella finestra (fuori dal debug): ferma, chiude i terminali, riapre la barra.
+  //   scarpa.javaAperto  = l'ultimo file aperto nell'editor è Java e la sua cartella ha un server e un client -> F5
+  // Shift+F5 vale ovunque nella finestra (fuori dal debug): ferma, chiude i nostri terminali, riapre la barra.
   const segna = (k, v) => vscode.commands.executeCommand("setContext", k, v);
-  const javaAperto = ed => { if (ed) segna("scarpa.javaAperto", ed.document.fileName.endsWith(".java")); };
+  const javaAperto = ed => {
+    if (!ed || ed.document.uri.scheme !== "file") return;
+    let socket = false;
+    if (ed.document.fileName.endsWith(".java")) {
+      try { const t = trova(path.dirname(ed.document.fileName)); socket = !!(t.server && t.client); } catch { }
+    }
+    segna("scarpa.javaAperto", socket);
+  };
   javaAperto(vscode.window.activeTextEditor);
-  ctx.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(javaAperto));
+  ctx.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(javaAperto),
+    // il server può comparire mentre lo studente scrive: si ricontrolla a ogni salvataggio
+    vscode.workspace.onDidSaveTextDocument(d => { const ed = vscode.window.activeTextEditor; if (ed && ed.document === d) javaAperto(ed); }));
 
   ctx.subscriptions.push(
     // barraAperta arriva dalla scorciatoia (contesto sideBarVisible)
@@ -54,22 +76,20 @@ exports.attiva = (vscode, ctx) => {
       await ed.document.save();
       cartella = vscode.workspace.getWorkspaceFolder(ed.document.uri) || vscode.TaskScope.Workspace;
       const { server, client } = trova(path.dirname(ed.document.fileName));
+      if (!server || !client) return;   // niente socket qui: F5 è del debugger (la scorciatoia non arriva neanche)
       await ferma();
-      await vscode.commands.executeCommand("workbench.action.terminal.killAll");
+      await chiudiNostri();
       if (a.barraAperta) await vscode.commands.executeCommand("workbench.action.closeSidebar");
       const esegui = (attendi, file) => ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
         path.join(ctx.extensionPath, "socket-client.ps1"), attendi, file];
-      if (!server || !client) { await compito("Programma", "powershell", esegui("nessuno", ed.document.fileName), false); return; }
       await compito("Server", "powershell", esegui("nessuno", server), true);
       await compito("Client", "powershell", esegui(path.basename(server, ".java"), client), false);
     }),
     // funziona ovunque, anche col cursore nel terminale (commandsToSkipShell): il tasto non va al programma.
     // Non dipende da cosa è successo prima: se la barra laterale è chiusa, la riapre sempre (l'ultima vista, di solito l'Explorer).
     vscode.commands.registerCommand("scarpa.socketFerma", async (a = {}) => {
-      const nostre = vscode.tasks.taskExecutions.some(e => e.task.source === "ScarpaStudioCode");
       await ferma();
-      if (nostre || vscode.window.terminals.some(t => /Server|Client|Programma/.test(t.name)))
-        await vscode.commands.executeCommand("workbench.action.terminal.killAll");   // chiuso l'ultimo, il pannello sparisce
+      await chiudiNostri();   // chiuso l'ultimo, il pannello sparisce
       if (a.barraAperta === false) await vscode.commands.executeCommand("workbench.action.toggleSidebarVisibility");
     })
   );
