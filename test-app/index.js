@@ -391,6 +391,7 @@ exports.run = async function () {
     await chiudiSchede(); fs.rmSync(d, { recursive: true, force: true });
     assert(ok, "nessun errore segnalato in 3 minuti: " + JSON.stringify(diag));
   });
+  // la prova del debugger Java (F5 fuori dai socket) è in solo-debug.js: nel giro completo la disturbano i file delle prove prima
   await prova("C: clangd (dentro l'app) segnala gli errori senza scaricare niente", async () => {
     const ws = vscode.workspace.workspaceFolders[0].uri.fsPath;
     const f = path.join(ws, "errore.c");
