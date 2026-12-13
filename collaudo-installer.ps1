@@ -7,9 +7,9 @@ $root = $PSScriptRoot
 $app = $App
 $test = Join-Path $root "test-app"
 $id = [guid]::NewGuid().ToString("N").Substring(0, 6)
-$prof = Join-Path $env:TEMP "ssc-coll-$id"
-$ext = Join-Path $env:TEMP "ssc-coll-$id-ext"
-$cart = Join-Path $env:TEMP "ssc-coll-$id-cartella"
+$prof = Join-Path (Get-Item $env:TEMP).FullName "ssc-coll-$id"
+$ext = Join-Path (Get-Item $env:TEMP).FullName "ssc-coll-$id-ext"
+$cart = Join-Path (Get-Item $env:TEMP).FullName "ssc-coll-$id-cartella"
 New-Item -ItemType Directory -Force $prof, $ext, $cart | Out-Null
 $p = Start-Process (Join-Path $app "ScarpaStudioCode.exe") -PassThru -ArgumentList @("--user-data-dir=`"$prof`"", "--extensions-dir=`"$ext`"", "`"$cart`"")
 Start-Sleep 25

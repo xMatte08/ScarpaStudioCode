@@ -7,7 +7,7 @@
 param([string]$App = (Join-Path $PSScriptRoot "build\installer\ScarpaStudioCode"))
 $ErrorActionPreference = "Stop"
 $test = Join-Path $PSScriptRoot "test-app"
-$copia = Join-Path $env:TEMP "ssc-collaudo-app"
+$copia = Join-Path (Get-Item $env:TEMP).FullName "ssc-collaudo-app"
 Write-Host "Copio l'app in $copia ..."
 robocopy $App $copia /MIR /XD (Join-Path $App "data\user-data") /NFL /NDL /NJH /NJS /NP | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $copia "data\user-data\User") | Out-Null
@@ -18,7 +18,7 @@ foreach ($f in "settings.json", "keybindings.json") {
 # profilo pulito a ogni collaudo (cache delle estensioni, cartelle aperte l'ultima volta...): restano solo le impostazioni
 Get-ChildItem (Join-Path $copia "data\user-data") -Force | Where-Object Name -ne "User" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 Get-ChildItem (Join-Path $copia "data\user-data\User") -Force | Where-Object Name -notin "settings.json", "keybindings.json" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-$cartella = Join-Path $env:TEMP "collaudo-ssc-cartella"; New-Item -ItemType Directory -Force $cartella | Out-Null
+$cartella = Join-Path (Get-Item $env:TEMP).FullName "collaudo-ssc-cartella"; New-Item -ItemType Directory -Force $cartella | Out-Null
 $r = Join-Path $test "risultati.txt"; Remove-Item $r -ErrorAction SilentlyContinue
 $p = Start-Process (Join-Path $copia "ScarpaStudioCode.exe") -PassThru -ArgumentList @(
     "--extensionDevelopmentPath=`"$test`"", "--extensionTestsPath=`"$(Join-Path $test 'index.js')`"", "`"$cartella`"")

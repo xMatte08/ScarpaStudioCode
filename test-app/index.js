@@ -18,7 +18,7 @@ function schede() { return vscode.window.tabGroups.all.flatMap(g => g.tabs); }
 async function chiudiSchede() { for (const t of schede()) await vscode.window.tabGroups.close(t).catch(() => {}); }
 
 exports.run = async function () {
-  const lavoro = fs.mkdtempSync(path.join(os.tmpdir(), "collaudo-ssc-"));
+  const lavoro = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "collaudo-ssc-"));
   const est = vscode.extensions.getExtension("scarpastudio.scarpa-prof");
 
   await prova("l'estensione di ScarpaStudioCode c'è ed è attiva", async () => {
@@ -145,7 +145,7 @@ exports.run = async function () {
     const tools = path.join(vscode.env.appRoot, "..", "..", "tools");
     const dir = process.env.PATH.split(path.delimiter).find(x => x.startsWith(path.join(tools, "php")) && fs.existsSync(path.join(x, "php.exe")));
     assert(dir, "php.exe del programma non è nel PATH");
-    const cartella = fs.mkdtempSync(path.join(os.tmpdir(), "php-est-"));   // come il Run: si parte dalla cartella dell'esercizio
+    const cartella = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "php-est-"));   // come il Run: si parte dalla cartella dell'esercizio
     fs.writeFileSync(path.join(cartella, "prova.php"), [
       "<?php",
       "foreach (['mbstring', 'mysqli', 'pdo_mysql', 'pdo_sqlite', 'sqlite3'] as $e) if (!extension_loaded($e)) { echo \"manca $e\"; exit(1); }",
@@ -191,7 +191,7 @@ exports.run = async function () {
     assert.strictEqual(L.indirizzoDa("C:\\Users\\x\\progetto"), null);
   });
   await prova("Live PHP: pagina dal server con lo script, CSS al volo, PHP ricarica, redirect e cookie", async () => {
-    const cart = fs.mkdtempSync(path.join(os.tmpdir(), "live-")); fs.mkdirSync(path.join(cart, "css"));
+    const cart = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "live-")); fs.mkdirSync(path.join(cart, "css"));
     fs.writeFileSync(path.join(cart, "css", "s.css"), "h1{color:blue}"); fs.writeFileSync(path.join(cart, "index.php"), "<?php ?>");
     const http = require("http");
     // Apache finto: serve i file della cartella sotto /~prova/p/, "esegue" il php, fa redirect e cookie
@@ -247,7 +247,7 @@ exports.run = async function () {
   // ---------- F5 e Shift+F5 coi socket ----------
   const SK = require(path.join(est.extensionPath, "socket.js"));
   await prova("F5 dei socket solo dove c'è un server: altrove resta al debugger", async () => {
-    const d = fs.mkdtempSync(path.join(os.tmpdir(), "f5-"));
+    const d = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "f5-"));
     fs.writeFileSync(path.join(d, "Ciao.java"), "public class Ciao { public static void main(String[] a) { System.out.println(1); } }");
     assert.deepStrictEqual(SK._trova(d), { server: undefined, client: undefined });
     fs.writeFileSync(path.join(d, "Server.java"), "import java.net.*; public class Server { public static void main(String[] a) throws Exception { new ServerSocket(5000); } }");

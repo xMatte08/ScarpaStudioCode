@@ -14,7 +14,7 @@ exports.run = async function () {
   const est = vscode.extensions.getExtension("scarpastudio.scarpa-prof");
   if (!est.isActive) await est.activate();
   const P = require(path.join(est.extensionPath, "java-wizard.js"))._prova;
-  const lavoro = fs.mkdtempSync(path.join(os.tmpdir(), "finestre-ssc-"));
+  const lavoro = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "finestre-ssc-"));
   const fase = path.join(__dirname, "fase.txt");
   const dichiara = f => fs.writeFileSync(fase, f);
 
