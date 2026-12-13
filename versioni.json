@@ -1,6 +1,6 @@
 {
   "_nota": "Versioni fisse di tutto quello che build.ps1 scarica, con il checksum SHA-256. Per aggiornare: cambiare versione, url e sha256 insieme, rifare la build e il collaudo.",
-  "versione": "1.1.1",
+  "versione": "1.1.2",
   "strumenti": {
     "vscodium": {
       "versione": "1.143.17232",
