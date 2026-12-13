@@ -1,6 +1,6 @@
 {
   "_nota": "Versioni fisse di tutto quello che build.ps1 scarica, con il checksum SHA-256. Per aggiornare: cambiare versione, url e sha256 insieme, rifare la build e il collaudo.",
-  "versione": "1.1.0",
+  "versione": "1.1.1",
   "strumenti": {
     "vscodium": {
       "versione": "1.143.17232",
@@ -130,9 +130,9 @@
     },
     {
       "id": "redhat.java",
-      "versione": "1.60.2026121108",
-      "url": "https://open-vsx.org/api/redhat/java/win32-x64/1.60.2026121108/file/redhat.java-1.60.2026121108@win32-x64.vsix",
-      "sha256": "596dfdfe80c0977e0e96821f5f47911434357b63742fbe0092de15ccfe917578"
+      "versione": "1.59.0",
+      "url": "https://open-vsx.org/api/redhat/java/win32-x64/1.59.0/file/redhat.java-1.59.0@win32-x64.vsix",
+      "sha256": "ee61c84b916e93f3b0d75b26cab423176a8036ca6964484e797b1a072355b440"
     },
     {
       "id": "vscjava.vscode-java-dependency",

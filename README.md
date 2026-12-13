@@ -12,6 +12,7 @@ Sviluppato da **Matteo** ([xMatte08](https://github.com/xMatte08)).
 - **Run in alto a destra** per C, Java, JavaScript, PHP e SQL.
 - **C senza internet:** gcc portatile ([w64devkit](https://github.com/skeeto/w64devkit)), clangd e clang-format di LLVM.
 - **SQLite, PHP e Node inclusi:** il pulsante ▶ funziona su `.sql`, `.php` e `.js` anche su un PC dove non sono installati.
+  PHP ha già attive le estensioni per i database (`mysqli`, `pdo_mysql`, `pdo_sqlite`, `sqlite3`) e `mbstring`.
 - **Live PHP:** apre la pagina PHP sul server della scuola e la ricarica a ogni salvataggio.
 - **Niente Marketplace per gli studenti:** le estensioni sono integrate e una regola di sistema impedisce di installarne altre.
 - **Impostazioni didattiche** già pronte: niente suggerimenti di intelligenza artificiale, niente telemetria

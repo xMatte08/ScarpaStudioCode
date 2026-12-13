@@ -54,10 +54,24 @@ Remove-Item -Recurse -Force $fw
 # sqlite3 (Run dei file .sql), PHP (Run dei file .php) e Node (Run dei file .js): inclusi, un PC pulito non li ha
 $sq = Join-Path $tools "sqlite"; Expand-Archive (Scarica $S.sqlite) $sq
 $php = Join-Path $tools "php"; Expand-Archive (Scarica $S.php) $php
-Copy-Item (Join-Path $php "php.ini-development") (Join-Path $php "php.ini")
+# php.ini con le estensioni per gli esercizi: database (MySQL della scuola e SQLite) e stringhe con gli accenti.
+# extension_dir "ext" è relativo ma funziona da qualunque cartella: Windows cerca le DLL anche accanto a php.exe.
+$ini = [IO.File]::ReadAllText((Join-Path $php "php.ini-development"))
+foreach ($riga in 'extension_dir = "ext"', "extension=mbstring", "extension=mysqli", "extension=pdo_mysql", "extension=pdo_sqlite", "extension=sqlite3") {
+    $r = "(?m)^;" + [regex]::Escape($riga) + "\s*$"
+    if ($ini -notmatch $r) { throw "php.ini: non trovo la riga «;$riga» da attivare (cambiata la versione di PHP?)" }
+    $ini = [regex]::Replace($ini, $r, $riga)
+}
+Scrivi (Join-Path $php "php.ini") $ini
 # PHP è compilato con Visual C++ 2022: le sue due librerie accanto a php.exe (ridistribuibili), per i PC senza il pacchetto VC++
+# Si prendono dal PC che fa la build: devono essere almeno la 14.40 (Visual Studio 2022 17.10), se no PHP 8.4 non parte
+# sui PC che non le hanno. La versione finisce nel registro della build, così si sa cosa c'è nel pacchetto.
 foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll") {
-    if (-not (Test-Path (Join-Path $php $dll))) { Copy-Item (Join-Path $env:WINDIR "System32\$dll") $php }
+    $sys = Join-Path $env:WINDIR "System32\$dll"
+    $vi = (Get-Item $sys).VersionInfo
+    if ($vi.FileMajorPart -ne 14 -or $vi.FileMinorPart -lt 40) { throw "$dll di questo PC è la $($vi.FileVersion): serve almeno la 14.40 (installare il pacchetto Visual C++ 2015-2022 aggiornato)" }
+    Write-Host "$dll $($vi.FileVersion)"
+    if (-not (Test-Path (Join-Path $php $dll))) { Copy-Item $sys $php }
 }
 $nz = Join-Path $Uscita "node-estratto"; Remove-Item -Recurse -Force $nz -ErrorAction SilentlyContinue
 Expand-Archive (Scarica $S.node) $nz
@@ -68,9 +82,14 @@ $utente = Join-Path $dest "data\user-data\User"
 New-Item -ItemType Directory -Force $utente | Out-Null
 $cli = Join-Path $dest "bin\codium.cmd"
 $mancate = @()
+Add-Type -AssemblyName System.IO.Compression.FileSystem   # per leggere il manifesto dentro i .vsix
 foreach ($e in $V.estensioni) {
     Write-Host "Installo $($e.id) $($e.versione)..."
     $vsix = Scarica $e
+    # niente versioni di anteprima: sono quelle che Open VSX dà come "latest" anche se non sono stabili
+    $z = [IO.Compression.ZipFile]::OpenRead($vsix)
+    try { $man = (New-Object IO.StreamReader ($z.GetEntry("extension.vsixmanifest").Open())).ReadToEnd() } finally { $z.Dispose() }
+    if ($man -match 'Microsoft\.VisualStudio\.Code\.PreRelease"\s+Value="true"') { throw "$($e.id) $($e.versione) è una versione di anteprima: in versioni.json va messa l'ultima stabile" }
     $ErrorActionPreference = "Continue"     # gli avvisi di Node su stderr non devono fermare tutto
     & $cli --install-extension $vsix --force 2>$null | Out-Host
     $ErrorActionPreference = "Stop"
