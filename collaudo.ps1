@@ -19,6 +19,13 @@ foreach ($f in "settings.json", "keybindings.json") {
 Get-ChildItem (Join-Path $copia "data\user-data") -Force | Where-Object Name -ne "User" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 Get-ChildItem (Join-Path $copia "data\user-data\User") -Force | Where-Object Name -notin "settings.json", "keybindings.json" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 $cartella = Join-Path (Get-Item $env:TEMP).FullName "collaudo-ssc-cartella"; New-Item -ItemType Directory -Force $cartella | Out-Null
+# primo avvio a vuoto, come collaudo-installer.ps1: l'estensione scrive le impostazioni di sistema e ricarica la
+# finestra, e un ricaricamento durante le prove le interrompe (succedeva sulla copia nuova: «OK: 20 su 20»)
+$p = Start-Process (Join-Path $copia "ScarpaStudioCode.exe") -PassThru -ArgumentList @("`"$cartella`"")
+Start-Sleep 25
+Get-CimInstance Win32_Process -Filter "Name='ScarpaStudioCode.exe'" | Where-Object { $_.ExecutablePath -like "$copia\*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Start-Sleep 3
 $r = Join-Path $test "risultati.txt"; Remove-Item $r -ErrorAction SilentlyContinue
 $p = Start-Process (Join-Path $copia "ScarpaStudioCode.exe") -PassThru -ArgumentList @(
     "--extensionDevelopmentPath=`"$test`"", "--extensionTestsPath=`"$(Join-Path $test 'index.js')`"", "`"$cartella`"")
@@ -27,8 +34,10 @@ $fine = (Get-Date).AddMinutes(15)
 do { Start-Sleep 3; $vivi = @(Get-CimInstance Win32_Process -Filter "Name='ScarpaStudioCode.exe'" | Where-Object { $_.ExecutablePath -like "$copia\*" }) }
 while ($vivi.Count -and (Get-Date) -lt $fine)
 if ($vivi.Count) { $vivi | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Write-Host "TIMEOUT" }
-if (Test-Path $r) {
-    $righe = Get-Content $r -Encoding UTF8; $righe
-    Write-Host ("`nOK: {0} su {1}" -f ($righe | Where-Object { $_ -like "OK*" }).Count, $righe.Count)
-} else { Write-Host "nessun risultato: l'app non ha eseguito i test" }
+$righe = @(Get-Content $r -Encoding UTF8 -ErrorAction SilentlyContinue)
+$prove = @($righe | Where-Object { $_ -ne "FINE" }); $prove
+Write-Host ("`nOK: {0} su {1}" -f @($prove | Where-Object { $_ -like "OK*" }).Count, $prove.Count)
+# un giro interrotto (finestra ricaricata, app chiusa) non deve sembrare riuscito: index.js scrive FINE solo in fondo
+if (-not $righe.Count -or $righe[-1] -ne "FINE") { Write-Host "COLLAUDO INTERROTTO: eseguite $($prove.Count) prove, manca la riga FINE" -ForegroundColor Red; exit 1 }
+if (@($prove | Where-Object { $_ -like "ERR*" }).Count) { exit 1 }
 

@@ -39,4 +39,5 @@ exports.run = async function () {
       await pausa(1500); await chiudiSchede(); fs.rmSync(d, { recursive: true, force: true });
     }
   });
+  fs.writeFileSync(path.join(__dirname, "risultati.txt"), esiti.join("\n") + "\nFINE\n");
 };

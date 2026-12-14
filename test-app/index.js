@@ -433,6 +433,7 @@ exports.run = async function () {
     await chiudiSchede(); fs.rmSync(f, { force: true });
     assert(dopo !== prima && dopo.split("\n").length > 3, "non formattato: " + JSON.stringify(dopo));
   });
-  fs.writeFileSync(path.join(__dirname, "risultati.txt"), esiti.join("\n") + "\n");
+  // «FINE» dice che il giro è arrivato in fondo: senza, collaudo.ps1 lo dà per interrotto (es. finestra ricaricata)
+  fs.writeFileSync(path.join(__dirname, "risultati.txt"), esiti.join("\n") + "\nFINE\n");
   if (esiti.some(e => e.startsWith("ERR"))) throw new Error("collaudo con errori");
 };

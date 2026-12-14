@@ -24,6 +24,10 @@ $fine = (Get-Date).AddMinutes(15)
 do { Start-Sleep 3; $vivi = @(Get-CimInstance Win32_Process -Filter "Name='ScarpaStudioCode.exe'" | Where-Object { $_.CommandLine -like "*$prof*" }) }
 while ($vivi.Count -and (Get-Date) -lt $fine)
 if ($vivi.Count) { $vivi | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Write-Host "TIMEOUT" }
-$righe = Get-Content $r -Encoding UTF8 -ErrorAction SilentlyContinue
-if ($righe) { $righe | Where-Object { $_ -like "ERR*" }; Write-Host ("OK: {0} su {1}" -f ($righe | Where-Object { $_ -like "OK*" }).Count, $righe.Count) } else { Write-Host "nessun risultato" }
+$righe = @(Get-Content $r -Encoding UTF8 -ErrorAction SilentlyContinue)
+$prove = @($righe | Where-Object { $_ -ne "FINE" })
+$prove | Where-Object { $_ -like "ERR*" }; Write-Host ("OK: {0} su {1}" -f @($prove | Where-Object { $_ -like "OK*" }).Count, $prove.Count)
 foreach ($c in $prof, $ext, $cart) { if (Test-Path $c) { [IO.Directory]::Delete($c, $true) } }
+# come in collaudo.ps1: senza la riga FINE il giro si è interrotto a metà
+if (-not $righe.Count -or $righe[-1] -ne "FINE") { Write-Host "COLLAUDO INTERROTTO: eseguite $($prove.Count) prove, manca la riga FINE" -ForegroundColor Red; exit 1 }
+if (@($prove | Where-Object { $_ -like "ERR*" }).Count) { exit 1 }
