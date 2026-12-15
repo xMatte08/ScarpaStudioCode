@@ -97,6 +97,29 @@ Si aprono direttamente nell'editor: **PDF**, **Word**, **PowerPoint**, **Excel**
   Per cambiare le estensioni si rifà il Setup e lo si installa sopra.
 - Niente intelligenza artificiale, niente telemetria, niente aggiornamenti automatici.
 
+## Problemi di installazione
+
+### «Impossibile eseguire un file nella cartella temporanea. Errore 5: Accesso negato»
+
+È l'antivirus che blocca il Setup (probabilmente perché non è firmato). Visto con Norton 360 (versione 26.11), che non
+mostra nessun avviso. L'antivirus non va spento: basta escludere una cartella per il tempo dell'installazione.
+Sui PC della scuola deve farlo il tecnico.
+
+1. Controllare che il Setup sia quello originale: il risultato deve essere uguale allo SHA-256 scritto nella
+   [release](https://github.com/xMatte08/ScarpaStudioCode/releases).
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\ScarpaStudioCode-Setup.exe"
+   ```
+2. Creare la cartella `C:\SSCtmp` e copiarci il Setup.
+3. Escludere `C:\SSCtmp` nell'antivirus. In Norton 360: **Impostazioni → Antivirus → Esclusioni → Aggiungi**, lasciando
+   spuntate nelle opzioni avanzate «Rilevamenti di Protezione comportamentale» e «Applica a Auto-Protect».
+4. Aprire PowerShell **come amministratore** e avviare il Setup usando quella cartella come temporanea:
+   ```powershell
+   $env:TEMP = 'C:\SSCtmp'; $env:TMP = 'C:\SSCtmp'
+   & 'C:\SSCtmp\ScarpaStudioCode-Setup.exe'
+   ```
+5. A installazione finita **togliere l'esclusione** e cancellare `C:\SSCtmp`.
+
 ## Struttura
 
 | Percorso | Cosa fa |
